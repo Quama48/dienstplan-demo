@@ -9,8 +9,7 @@ import { PlanGrid } from '../components/PlanGrid'
 export function StationPlan({ month, setMonth }: { month: string; setMonth: (m: string) => void }) {
   const { state } = useStore()
   const [mode, setMode] = useState<'tag' | 'raster'>(() => (window.innerWidth >= 900 ? 'raster' : 'tag'))
-  const today = new Date()
-  const [day, setDay] = useState(() => (month === currentMonthKey() ? today.getDate() : 1))
+  const [day, setDay] = useState(() => (month === currentMonthKey() ? new Date().getDate() : 1))
   const dim = daysInMonth(month)
   const d = Math.min(day, dim)
   const plan = state.plans[month] ?? {}

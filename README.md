@@ -1,32 +1,31 @@
-# React + TypeScript + Vite
+# Dienstplan Rettungswache – Demo
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Klickbarer Prototyp einer Dienstplan-Web-App für eine Rettungswache. **Nur erfundene Daten, kein Backend**: alles liegt im `localStorage` des Browsers, „Demo zurücksetzen“ erzeugt die Fake-Daten neu.
 
-Currently, two official plugins are available:
+**Live:** https://quama48.github.io/dienstplan-demo/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Funktionen
 
-## React Compiler
+- **Rollen-Umschalter** oben (kein Login): Mitarbeiter (Person wählbar) oder Wachenleitung
+- **Mitarbeiter:** Meine Dienste (Liste/Monat), Wachenplan (Tagesansicht je Fahrzeug oder Raster), Wünsche für den Folgemonat (Frei-Wunsch / Wunschdienst), Tauschbörse (eigene Dienste anbieten, Angebote annehmen, optional mit Gegendienst)
+- **Wachenleitung:** Monatsraster Mitarbeiter × Tage, Dienste per Klick setzen, Wünsche markiert, Warnungen, „Lücken automatisch füllen“, Tauschanfragen genehmigen/ablehnen, Excel-Export/-Import
+- **Prüfregeln (Warnung, kein Blockieren):** Qualifikation passt zur Rolle, Fahrzeug unterbesetzt, Doppelbelegung, < 11 h Ruhezeit, Dienst am falschen Wochentag; beim Tausch Qualifikation beider Seiten
+- **Krankmeldungen** (KS/KO/KK): nur die Wachenleitung sieht den Grund, alle anderen sehen „abwesend“
+- **Excel:** Export als .xlsx (Blätter Dienstplan, Besetzung, Legende), Import im gleichen Format mit Vorschau
+- **PWA:** installierbar, funktioniert offline
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Fake-Daten
 
-## Expanding the Oxlint configuration
+60 Mitarbeiter mit 4-stelliger Nummer: 21 NFS, 19 RS, 10 RH, 7 Azubis NotSan, 3 Praktikanten (ca. 20 % Teilzeit). Der Monatsplan für den aktuellen Monat wird automatisch erzeugt und hält alle Prüfregeln ein (inkl. Urlaub, Krankheit, Fortbildung, Berufsschule, Klinik).
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Entwicklung
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev      # http://localhost:5173/dienstplan-demo/
+npm run build
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Deploy: Push auf `main` → GitHub Actions baut und veröffentlicht auf GitHub Pages.
+
+Struktur: `src/data` (Typen, Dienstarten-Legende, Generator, Prüfregeln, Excel, Store), `src/views` (Ansichten), `src/components` (Raster, Kalender, UI).
