@@ -4,9 +4,10 @@ import { generatePlan } from './generate'
 import { addMonths, currentMonthKey, daysInMonth, isoWeekday } from './dates'
 import { SHIFTS, SHIFT_MAP } from './shifts'
 import { swapWarnings } from './rules'
+import { createMessages, createResponsibilities } from './contacts'
 import { mulberry32, pick, shuffle, uid } from './rng'
 
-export const STATE_VERSION = 1
+export const STATE_VERSION = 2
 
 export function createDemoState(now = new Date()): AppState {
   const employees = generateEmployees()
@@ -74,5 +75,7 @@ export function createDemoState(now = new Date()): AppState {
     wishes.push({ id: uid(), empId: me.id, month: next, day, kind, code: kind === 'dienst' ? code : undefined })
   }
 
-  return { version: STATE_VERSION, employees, plans: { [month]: plan }, wishes, swaps, role: 'mitarbeiter', currentEmpId: me.id }
+  const responsibilities = createResponsibilities(employees.filter((e) => e.id !== me.id))
+  const messages = createMessages(employees, responsibilities, me.id, now.getTime())
+  return { version: STATE_VERSION, employees, plans: { [month]: plan }, wishes, swaps, role: 'mitarbeiter', currentEmpId: me.id, responsibilities, messages, tickets: [] }
 }

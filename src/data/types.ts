@@ -72,4 +72,42 @@ export interface AppState {
   swaps: Swap[]
   role: Role
   currentEmpId: string
+  responsibilities: Responsibility[]
+  messages: Message[]
+  tickets: SupportTicket[]
+}
+
+/** Funktion auf der Wache, z. B. Datenschutz, Apotheke, Wäsche */
+export interface Responsibility {
+  id: string
+  title: string
+  topic: string
+  name: string
+  nr: string
+  email: string
+}
+
+export interface MessagePost {
+  fromNr: string
+  fromName: string
+  body: string
+  at: number
+}
+
+/** Direktnachricht an eine Funktion. Sichtbar nur für Absender und aktuellen Inhaber der Funktion. */
+export interface Message {
+  id: string
+  toRoleId: string
+  subject: string
+  posts: MessagePost[]
+  readBy: string[]
+}
+
+export interface SupportTicket {
+  id: string
+  fromNr: string
+  category: string
+  subject: string
+  body: string
+  at: number
 }

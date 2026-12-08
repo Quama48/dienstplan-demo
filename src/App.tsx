@@ -12,11 +12,15 @@ import { Wishes } from './views/Wishes'
 import { SwapMarket } from './views/SwapMarket'
 import { SwapRequests } from './views/SwapRequests'
 import { ExcelView } from './views/ExcelView'
+import { Contacts } from './views/Contacts'
+import { Messages, useUnread } from './views/Messages'
+import { Support } from './views/Support'
 
 type Tab = { id: string; label: string; badge?: number; render: () => ReactNode }
 
 export default function App() {
-  const { state, setRole, setCurrentEmp, reset } = useStore()
+  const { state, setRole, setCurrentEmp, reset, me: who } = useStore()
+  const unread = useUnread()
   const [tab, setTab] = useState<Record<string, string>>({ mitarbeiter: 'meine', wachenleitung: 'raster' })
   const [month, setMonth] = useState(currentMonthKey())
   const [confirmReset, setConfirmReset] = useState(false)
@@ -24,6 +28,12 @@ export default function App() {
   const me = state.employees.find((e) => e.id === state.currentEmpId)
   const openOffers = state.swaps.filter((s) => s.status === 'offen' && s.fromEmpId !== me?.id && me && isQualified(me.qual, s.code) && isFutureOrToday(s.month, s.day + 1)).length
 
+  const goMessages = () => setTab({ ...tab, [state.role]: 'nachrichten' })
+  const common: Tab[] = [
+    { id: 'verantwortliche', label: 'Verantwortliche', render: () => <Contacts onSent={goMessages} /> },
+    { id: 'nachrichten', label: 'Nachrichten', badge: unread, render: () => <Messages /> },
+    { id: 'support', label: 'Support', render: () => <Support /> },
+  ]
   const tabs: Tab[] =
     state.role === 'mitarbeiter'
       ? [
@@ -31,11 +41,13 @@ export default function App() {
           { id: 'wache', label: 'Wachenplan', render: () => <StationPlan month={month} setMonth={setMonth} /> },
           { id: 'wuensche', label: 'Wünsche', render: () => <Wishes /> },
           { id: 'tausch', label: 'Tauschbörse', badge: openOffers, render: () => <SwapMarket /> },
+          ...common,
         ]
       : [
           { id: 'raster', label: 'Dienstplan', render: () => <LeadPlan month={month} setMonth={setMonth} /> },
           { id: 'anfragen', label: 'Tauschanfragen', badge: pending, render: () => <SwapRequests /> },
           { id: 'excel', label: 'Excel', render: () => <ExcelView month={month} setMonth={setMonth} /> },
+          ...common,
         ]
   const active = tabs.find((t) => t.id === tab[state.role]) ?? tabs[0]
   const sortedEmps = [...state.employees].sort((a, b) => a.nachname.localeCompare(b.nachname, 'de'))
@@ -60,6 +72,7 @@ export default function App() {
                 ))}
               </select>
             )}
+            {state.role === 'wachenleitung' && <span className="muted small">angemeldet als {who.name}</span>}
           </div>
         </div>
         <nav className="tabs">
