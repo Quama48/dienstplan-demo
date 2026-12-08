@@ -1,12 +1,16 @@
 import { useState, type ReactNode } from 'react'
 import { useStore } from './data/store'
 import { QUAL_SHORT } from './data/shifts'
-import { addMonths, currentMonthKey } from './data/dates'
+import { currentMonthKey, isFutureOrToday } from './data/dates'
+import { isQualified } from './data/shifts'
 import { fullName } from './data/employees'
 import { Sheet } from './components/ui'
 import { MyShifts } from './views/MyShifts'
 import { StationPlan } from './views/StationPlan'
 import { LeadPlan } from './views/LeadPlan'
+import { Wishes } from './views/Wishes'
+import { SwapMarket } from './views/SwapMarket'
+import { SwapRequests } from './views/SwapRequests'
 
 type Tab = { id: string; label: string; badge?: number; render: () => ReactNode }
 
@@ -15,20 +19,21 @@ export default function App() {
   const [tab, setTab] = useState<Record<string, string>>({ mitarbeiter: 'meine', wachenleitung: 'raster' })
   const [month, setMonth] = useState(currentMonthKey())
   const [confirmReset, setConfirmReset] = useState(false)
-  const nextMonth = addMonths(currentMonthKey(), 1)
   const pending = state.swaps.filter((s) => s.status === 'angefragt').length
+  const me = state.employees.find((e) => e.id === state.currentEmpId)
+  const openOffers = state.swaps.filter((s) => s.status === 'offen' && s.fromEmpId !== me?.id && me && isQualified(me.qual, s.code) && isFutureOrToday(s.month, s.day + 1)).length
 
   const tabs: Tab[] =
     state.role === 'mitarbeiter'
       ? [
           { id: 'meine', label: 'Meine Dienste', render: () => <MyShifts month={month} setMonth={setMonth} /> },
           { id: 'wache', label: 'Wachenplan', render: () => <StationPlan month={month} setMonth={setMonth} /> },
-          { id: 'wuensche', label: 'Wünsche', render: () => <p>Folgt: Wünsche für {nextMonth}</p> },
-          { id: 'tausch', label: 'Tauschbörse', render: () => <p>Folgt</p> },
+          { id: 'wuensche', label: 'Wünsche', render: () => <Wishes /> },
+          { id: 'tausch', label: 'Tauschbörse', badge: openOffers, render: () => <SwapMarket /> },
         ]
       : [
           { id: 'raster', label: 'Dienstplan', render: () => <LeadPlan month={month} setMonth={setMonth} /> },
-          { id: 'anfragen', label: 'Tauschanfragen', badge: pending, render: () => <p>Folgt</p> },
+          { id: 'anfragen', label: 'Tauschanfragen', badge: pending, render: () => <SwapRequests /> },
           { id: 'excel', label: 'Excel', render: () => <p>Folgt</p> },
         ]
   const active = tabs.find((t) => t.id === tab[state.role]) ?? tabs[0]
@@ -38,7 +43,7 @@ export default function App() {
     <div className="app">
       <div className="head">
         <div className="topbar">
-          <h1>Dienstplan Rettungswache <span className="muted small" style={{ fontWeight: 400 }}>Demo</span></h1>
+          <h1>Dienstplan Rettungswache <span className="muted small tag" style={{ fontWeight: 400 }}>Demo</span></h1>
           <button className="btn sm" onClick={() => setConfirmReset(true)}>Demo zurücksetzen</button>
           <div className="who">
             <div className="seg" role="tablist" aria-label="Rolle">

@@ -2,7 +2,8 @@ import type { AppState, Swap, Wish } from './types'
 import { generateEmployees } from './employees'
 import { generatePlan } from './generate'
 import { addMonths, currentMonthKey, daysInMonth, isoWeekday } from './dates'
-import { SHIFTS, SHIFT_MAP, isQualified } from './shifts'
+import { SHIFTS, SHIFT_MAP } from './shifts'
+import { swapWarnings } from './rules'
 import { mulberry32, pick, shuffle, uid } from './rng'
 
 export const STATE_VERSION = 1
@@ -47,18 +48,31 @@ export function createDemoState(now = new Date()): AppState {
     const { day, code } = pick(r, o)
     swaps.push({ id: uid(), month, day, code, fromEmpId: e.id, createdAt: now.getTime() - Math.floor(r() * 3) * 86400000, status: 'offen' })
   }
-  // Eine Anfrage wartet auf Genehmigung
-  const a = people[6]
-  const oa = offerable(a.id)
-  if (oa.length) {
-    const { day, code } = pick(r, oa)
-    const b = people.slice(7).find((x) => x.qual === a.qual && !plan[x.id][day] && offerable(x.id).some((o) => isQualified(a.qual, o.code) && !plan[a.id][o.day]))
-    if (b) {
-      const counter = offerable(b.id).find((o) => isQualified(a.qual, o.code) && !plan[a.id][o.day])!
-      swaps.push({ id: uid(), month, day, code, fromEmpId: a.id, toEmpId: b.id, counterDay: counter.day, counterCode: counter.code, createdAt: now.getTime() - 86400000, status: 'angefragt' })
+  // Eine Anfrage wartet auf Genehmigung (ohne Regelverstoß)
+  const plans = { [month]: plan }
+  search: for (const a of people.slice(5)) {
+    for (const { day, code } of offerable(a.id)) {
+      for (const b of people) {
+        if (b.id === a.id || swaps.some((x) => x.fromEmpId === b.id)) continue
+        for (const c of offerable(b.id)) {
+          const cand: Swap = { id: uid(), month, day, code, fromEmpId: a.id, toEmpId: b.id, counterDay: c.day, counterCode: c.code, createdAt: now.getTime() - 86400000, status: 'angefragt' }
+          if (c.day !== day && swapWarnings(employees, plans, cand).length === 0) {
+            swaps.push(cand)
+            break search
+          }
+        }
+      }
     }
   }
 
   const me = employees.find((e) => e.qual === 'NFS' && !e.teilzeit && !swaps.some((s) => s.fromEmpId === e.id))!
+  // Ein paar Wünsche für die vorausgewählte Person
+  for (const [day, kind] of [[3, 'frei'], [24, 'frei'], [12, 'dienst']] as const) {
+    if (day > dimNext) continue
+    const wd = isoWeekday(next, day)
+    const code = SHIFTS.find((s) => s.unit && s.quals.includes(me.qual) && s.required && s.days?.includes(wd))?.code
+    wishes.push({ id: uid(), empId: me.id, month: next, day, kind, code: kind === 'dienst' ? code : undefined })
+  }
+
   return { version: STATE_VERSION, employees, plans: { [month]: plan }, wishes, swaps, role: 'mitarbeiter', currentEmpId: me.id }
 }
