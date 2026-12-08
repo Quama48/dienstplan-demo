@@ -11,6 +11,7 @@ import { LeadPlan } from './views/LeadPlan'
 import { Wishes } from './views/Wishes'
 import { SwapMarket } from './views/SwapMarket'
 import { SwapRequests } from './views/SwapRequests'
+import { ExcelView } from './views/ExcelView'
 
 type Tab = { id: string; label: string; badge?: number; render: () => ReactNode }
 
@@ -34,7 +35,7 @@ export default function App() {
       : [
           { id: 'raster', label: 'Dienstplan', render: () => <LeadPlan month={month} setMonth={setMonth} /> },
           { id: 'anfragen', label: 'Tauschanfragen', badge: pending, render: () => <SwapRequests /> },
-          { id: 'excel', label: 'Excel', render: () => <p>Folgt</p> },
+          { id: 'excel', label: 'Excel', render: () => <ExcelView month={month} setMonth={setMonth} /> },
         ]
   const active = tabs.find((t) => t.id === tab[state.role]) ?? tabs[0]
   const sortedEmps = [...state.employees].sort((a, b) => a.nachname.localeCompare(b.nachname, 'de'))
