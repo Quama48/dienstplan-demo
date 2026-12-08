@@ -78,8 +78,7 @@ function PlanGridImpl({ month, employees, plan, role, meId, wishes, cellWarnings
     return (
       <>
         <tr className="grp">
-          <th colSpan={1}>{QUAL_LABEL[q]} ({list.length})</th>
-          <td colSpan={dim + 1} style={{ background: 'var(--bg)' }} />
+          <th colSpan={dim + 2}><span>{QUAL_LABEL[q]} ({list.length})</span></th>
         </tr>
         {list.map((e) => {
           const row = plan[e.id] ?? {}

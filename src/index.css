@@ -117,7 +117,8 @@ table.grid { border-collapse: separate; border-spacing: 0; font-size: .78rem; fo
 .grid th.name { position: sticky; left: 0; z-index: 3; background: var(--surface); text-align: left; padding: 0 8px; min-width: 150px; max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
 .grid thead th.name { z-index: 4; }
 .grid th.name .q { color: var(--muted); font-weight: 400; font-size: .7rem; margin-left: 4px; }
-.grid tr.grp th { background: var(--bg); text-align: left; padding: 4px 8px; font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; position: sticky; left: 0; }
+.grid tr.grp th { background: var(--bg); text-align: left; padding: 4px 0; height: 24px; font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.grid tr.grp th span { position: sticky; left: 8px; padding: 0 8px; }
 .grid td.c { min-width: 40px; position: relative; }
 .grid td.c.we { background: #fafafa; }
 .grid td.c button, .grid td.c span.v { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border: 0; background: transparent; font-weight: 600; font-size: .74rem; padding: 0; }

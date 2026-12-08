@@ -6,6 +6,7 @@ import { fullName } from './data/employees'
 import { Sheet } from './components/ui'
 import { MyShifts } from './views/MyShifts'
 import { StationPlan } from './views/StationPlan'
+import { LeadPlan } from './views/LeadPlan'
 
 type Tab = { id: string; label: string; badge?: number; render: () => ReactNode }
 
@@ -26,7 +27,7 @@ export default function App() {
           { id: 'tausch', label: 'Tauschbörse', render: () => <p>Folgt</p> },
         ]
       : [
-          { id: 'raster', label: 'Dienstplan', render: () => <p>Folgt</p> },
+          { id: 'raster', label: 'Dienstplan', render: () => <LeadPlan month={month} setMonth={setMonth} /> },
           { id: 'anfragen', label: 'Tauschanfragen', badge: pending, render: () => <p>Folgt</p> },
           { id: 'excel', label: 'Excel', render: () => <p>Folgt</p> },
         ]
